@@ -79,12 +79,43 @@ th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--rule);font-
 th{font-weight:600;color:var(--muted);text-align:right}
 .scroll{overflow-x:auto}
 .stack{display:grid;gap:18px}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:12px;margin:0 0 14px;max-width:420px}
+.tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--dim);font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border-radius:9px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--legend);color:#2b3237}
+.panel label{display:block;font-size:13px;color:var(--dim)}
+.panel input,.panel select{display:block;width:100%;margin-top:4px;min-height:50px;font:600 20px "Barlow Condensed",Barlow,system-ui,sans-serif;color:var(--legend);background:var(--panel2);border:1px solid #ffffff22;border-radius:10px;padding:6px 10px;-webkit-appearance:none;appearance:none}
+.panel input[type=date]{font-size:18px}
+.zin{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:4px}
+.zap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;margin-top:12px}
+.zin .key,.zap .key{min-height:50px;padding:0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{appearance:none;border:1px solid #ffffff33;background:transparent;color:var(--legend);border-radius:999px;min-height:42px;padding:0 15px;font:600 17px "Barlow Condensed",Barlow,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--mag);border-color:var(--mag)}
+.lab2{font-size:14px;color:var(--muted)}
+.big2{font:700 clamp(60px,16vw,92px)/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big2 sup{font-size:.32em;color:var(--mag);margin-left:.12em;vertical-align:.95em}
+#zBigSub{color:var(--muted);font-size:15px;margin:2px 0 10px}
+.zr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:9px 0;border-top:1px dashed var(--rule);align-items:baseline}
+.zr .n{font-weight:600}.zr .m2{font-weight:400;color:var(--muted);font-size:14px}
+.zr .t{font:700 28px "Barlow Condensed",Barlow,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.zr .m{font-size:14px;color:var(--muted);grid-column:1/-1}
+.dst{display:inline-block;font:600 12px Barlow,system-ui,sans-serif;padding:1px 7px;border-radius:6px;background:var(--mag);color:#fff;margin-left:4px;vertical-align:2px}
+.dst.std{background:transparent;color:var(--muted);border:1px solid var(--rule)}
+.zd{border-top:1px solid var(--rule);padding-top:10px;margin-top:2px;font-size:17px}
+.zd b{font:700 22px "Barlow Condensed",Barlow,sans-serif}
+.zd2{font-size:14px;color:var(--muted)}
+.warn{color:var(--red);font-size:14px;margin:8px 0 0}
+.note2{color:var(--muted);font-size:14px;margin:8px 0 0}.note2.soon{color:var(--mag);font-weight:600}
+@media(max-width:400px){.zin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.zin .key{grid-column:1/-1}}
 @media(prefers-reduced-motion:no-preference){.big{transition:color .2s}.tape li.new{animation:feed .25s ease-out}@keyframes feed{from{opacity:0;transform:translateY(-6px)}}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Pilot time calculator</h1>
+<nav class="tabs" aria-label="Tools"><button id="tCalc" aria-pressed="true">Calculator</button><button id="tZones" aria-pressed="false">Time zones</button></nav>
+<div id="vCalc">
 <div class="grid">
   <section class="panel" aria-label="Calculator">
     <div class="top"><span class="lab">Show times as</span>
@@ -137,6 +168,37 @@ th{font-weight:600;color:var(--muted);text-align:right}
     </section>
   </div>
 </div>
+</div>
+<section id="vZones" hidden>
+<div class="grid">
+  <section class="panel" aria-label="Time zone input">
+    <div class="top"><span class="lab">Time entered is</span>
+      <div class="seg" role="group" aria-label="Input time reference"><button id="zU" aria-pressed="true">UTC</button><button id="zL" aria-pressed="false">From local</button></div>
+    </div>
+    <div class="zin">
+      <label for="zDate">Date<input type="date" id="zDate"></label>
+      <label for="zTime"><span id="zTLab">Time (UTC)</span><input id="zTime" inputmode="numeric" maxlength="5" placeholder="0800" autocomplete="off"></label>
+      <button class="key s" id="zNow">Now</button>
+    </div>
+    <div class="zap">
+      <label for="zFrom">From<select id="zFrom"></select></label>
+      <button class="key s" id="zSwap" aria-label="Swap from and to">⇄</button>
+      <label for="zTo">To<select id="zTo"></select></label>
+    </div>
+    <div class="lab" style="margin-top:14px">Quick destination</div>
+    <div class="chips" id="zChips"></div>
+    <p class="hint">Daylight saving comes from your device's built-in time zone rules, so it works offline. Keep your phone's software up to date.</p>
+  </section>
+  <section class="card" aria-label="Converted times">
+    <div class="lab2" id="zBigLab">Local</div>
+    <div class="big2" id="zBig">----</div>
+    <div id="zBigSub"></div>
+    <div id="zRows"></div>
+    <div id="zDiff"></div>
+    <div id="zWarn"></div>
+  </section>
+</div>
+</section>
 </div>
 <script>
 {
@@ -209,7 +271,7 @@ function press(k){
 }
 $('keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)});
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(document.body.dataset.view==='zones'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key;let m=null;
   if(/^\d$/.test(k)||k===':'||k==='.')m=k;else if(k==='Backspace')m='back';else if(k==='Escape')m='clr';
   else if(k==='+'||k==='Enter'||k==='=')m='add';else if(k==='-')m='sub';else if(k==='t'||k==='>'||k==='/')m='to';
@@ -245,6 +307,209 @@ hIn.addEventListener('input',()=>{
 $('mHM').addEventListener('click',()=>setMode('hm'));$('mDec').addEventListener('click',()=>setMode('dec'));$('mClk').addEventListener('click',()=>setMode('clk'));
 setMode(mode);
 if(location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RAW=`Asia|HKG|Hong Kong|Asia/Hong_Kong
+Asia|MFM|Macau|Asia/Macau
+Asia|BKK|Bangkok|Asia/Bangkok
+Asia|HKT|Phuket|Asia/Bangkok
+Asia|CNX|Chiang Mai|Asia/Bangkok
+Asia|SIN|Singapore|Asia/Singapore
+Asia|KUL|Kuala Lumpur|Asia/Kuala_Lumpur
+Asia|PEN|Penang|Asia/Kuala_Lumpur
+Asia|CGK|Jakarta|Asia/Jakarta
+Asia|SUB|Surabaya|Asia/Jakarta
+Asia|DPS|Denpasar Bali|Asia/Makassar
+Asia|MNL|Manila|Asia/Manila
+Asia|CEB|Cebu|Asia/Manila
+Asia|SGN|Ho Chi Minh City|Asia/Ho_Chi_Minh
+Asia|HAN|Hanoi|Asia/Ho_Chi_Minh
+Asia|PNH|Phnom Penh|Asia/Phnom_Penh
+Asia|RGN|Yangon|Asia/Yangon
+Asia|TPE|Taipei|Asia/Taipei
+Asia|KHH|Kaohsiung|Asia/Taipei
+Asia|ICN|Seoul Incheon|Asia/Seoul
+Asia|PUS|Busan|Asia/Seoul
+Asia|NRT|Tokyo Narita|Asia/Tokyo
+Asia|HND|Tokyo Haneda|Asia/Tokyo
+Asia|KIX|Osaka Kansai|Asia/Tokyo
+Asia|NGO|Nagoya|Asia/Tokyo
+Asia|FUK|Fukuoka|Asia/Tokyo
+Asia|CTS|Sapporo|Asia/Tokyo
+Asia|PEK|Beijing Capital|Asia/Shanghai
+Asia|PKX|Beijing Daxing|Asia/Shanghai
+Asia|PVG|Shanghai Pudong|Asia/Shanghai
+Asia|CAN|Guangzhou|Asia/Shanghai
+Asia|TFU|Chengdu Tianfu|Asia/Shanghai
+Asia|XMN|Xiamen|Asia/Shanghai
+South Asia & Middle East|DEL|Delhi|Asia/Kolkata
+South Asia & Middle East|BOM|Mumbai|Asia/Kolkata
+South Asia & Middle East|BLR|Bengaluru|Asia/Kolkata
+South Asia & Middle East|MAA|Chennai|Asia/Kolkata
+South Asia & Middle East|HYD|Hyderabad|Asia/Kolkata
+South Asia & Middle East|CCU|Kolkata|Asia/Kolkata
+South Asia & Middle East|KTM|Kathmandu|Asia/Kathmandu
+South Asia & Middle East|DAC|Dhaka|Asia/Dhaka
+South Asia & Middle East|CMB|Colombo|Asia/Colombo
+South Asia & Middle East|MLE|Malé|Indian/Maldives
+South Asia & Middle East|KHI|Karachi|Asia/Karachi
+South Asia & Middle East|DXB|Dubai|Asia/Dubai
+South Asia & Middle East|DOH|Doha|Asia/Qatar
+South Asia & Middle East|BAH|Bahrain|Asia/Bahrain
+South Asia & Middle East|RUH|Riyadh|Asia/Riyadh
+South Asia & Middle East|JED|Jeddah|Asia/Riyadh
+South Asia & Middle East|TLV|Tel Aviv|Asia/Jerusalem
+South Asia & Middle East|IST|Istanbul|Europe/Istanbul
+Europe|LHR|London Heathrow|Europe/London
+Europe|LGW|London Gatwick|Europe/London
+Europe|MAN|Manchester|Europe/London
+Europe|DUB|Dublin|Europe/Dublin
+Europe|CDG|Paris CDG|Europe/Paris
+Europe|AMS|Amsterdam|Europe/Amsterdam
+Europe|BRU|Brussels|Europe/Brussels
+Europe|FRA|Frankfurt|Europe/Berlin
+Europe|MUC|Munich|Europe/Berlin
+Europe|ZRH|Zurich|Europe/Zurich
+Europe|VIE|Vienna|Europe/Vienna
+Europe|CPH|Copenhagen|Europe/Copenhagen
+Europe|MXP|Milan Malpensa|Europe/Rome
+Europe|FCO|Rome|Europe/Rome
+Europe|MAD|Madrid|Europe/Madrid
+Europe|BCN|Barcelona|Europe/Madrid
+Europe|ATH|Athens|Europe/Athens
+Americas|ANC|Anchorage|America/Anchorage
+Americas|HNL|Honolulu|Pacific/Honolulu
+Americas|SEA|Seattle|America/Los_Angeles
+Americas|PDX|Portland|America/Los_Angeles
+Americas|SFO|San Francisco|America/Los_Angeles
+Americas|LAX|Los Angeles|America/Los_Angeles
+Americas|YVR|Vancouver|America/Vancouver
+Americas|PHX|Phoenix|America/Phoenix
+Americas|DFW|Dallas|America/Chicago
+Americas|IAH|Houston|America/Chicago
+Americas|ORD|Chicago|America/Chicago
+Americas|MEX|Mexico City|America/Mexico_City
+Americas|YYZ|Toronto|America/Toronto
+Americas|ATL|Atlanta|America/New_York
+Americas|MIA|Miami|America/New_York
+Americas|CVG|Cincinnati|America/New_York
+Americas|IAD|Washington Dulles|America/New_York
+Americas|JFK|New York JFK|America/New_York
+Americas|EWR|Newark|America/New_York
+Americas|BOS|Boston|America/New_York
+Americas|GRU|São Paulo|America/Sao_Paulo
+Oceania & Africa|PER|Perth|Australia/Perth
+Oceania & Africa|ADL|Adelaide|Australia/Adelaide
+Oceania & Africa|BNE|Brisbane|Australia/Brisbane
+Oceania & Africa|CNS|Cairns|Australia/Brisbane
+Oceania & Africa|SYD|Sydney|Australia/Sydney
+Oceania & Africa|MEL|Melbourne|Australia/Melbourne
+Oceania & Africa|AKL|Auckland|Pacific/Auckland
+Oceania & Africa|CHC|Christchurch|Pacific/Auckland
+Oceania & Africa|NAN|Nadi|Pacific/Fiji
+Oceania & Africa|JNB|Johannesburg|Africa/Johannesburg
+Oceania & Africa|NBO|Nairobi|Africa/Nairobi`;
+const AP=RAW.split('\n').map(l=>{const [r,c,n,z]=l.split('|');return {r,c,n,z}});
+const byC=Object.fromEntries(AP.map(a=>[a.c,a]));
+const CHIPS=['LAX','SFO','LHR','JFK','SYD','BKK','HKT'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fc={};
+function parts(z,ms){const f=fc[z]||(fc[z]=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',weekday:'short',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'}));const o={};for(const p of f.formatToParts(new Date(ms)))o[p.type]=p.value;o.h=(+o.hour)%24;return o}
+function off(z,ms){const p=parts(z,ms);return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,p.h,+p.minute,+p.second)-Math.floor(ms/1000)*1000)/60000)}
+function stdInfo(z,ms){const y=new Date(ms).getUTCFullYear(),a=off(z,Date.UTC(y,0,1)),b=off(z,Date.UTC(y,6,1));return {std:Math.min(a,b),has:a!==b}}
+function abbr(z,ms){for(const loc of ['en-US','en-GB','en-AU']){try{const p=new Intl.DateTimeFormat(loc,{timeZone:z,timeZoneName:'short'}).formatToParts(new Date(ms)).find(x=>x.type==='timeZoneName');if(p&&/^[A-Z]{2,5}$/.test(p.value)&&(p.value!=='GMT'||off(z,ms)===0))return p.value}catch(e){}}return ''}
+function nextChange(z,ms){
+  if(!stdInfo(z,ms).has&&!stdInfo(z,ms+2e10).has)return null;
+  const o=off(z,ms);
+  for(let i=1;i<=400;i++){const b=ms+i*864e5;if(off(z,b)!==o){let lo=b-864e5,hi=b;for(let k=0;k<30&&hi-lo>60000;k++){const mid=lo+Math.floor((hi-lo)/120000)*60000;if(off(z,mid)===o)lo=mid;else hi=mid}return {at:hi,from:o,to:off(z,hi)}}}
+  return null;
+}
+const pad=n=>String(n).padStart(2,'0');
+const hhmm=(z,ms)=>{const p=parts(z,ms);return pad(p.h)+p.minute};
+const dstr=(z,ms)=>{const p=parts(z,ms);return p.weekday+' '+p.day+' '+MON[+p.month-1]};
+const dkey=(z,ms)=>{const p=parts(z,ms);return Date.UTC(+p.year,+p.month-1,+p.day)/864e5};
+const offTxt=o=>{if(!o)return 'UTC±0';const a=Math.abs(o);return 'UTC'+(o<0?'−':'+')+Math.floor(a/60)+(a%60?':'+pad(a%60):'')};
+const dur=m=>{const a=Math.abs(m);return Math.floor(a/60)+' h'+(a%60?' '+(a%60)+' min':'')};
+const dayTxt=d=>d?' <span class="dst std">'+(d>0?'+':'−')+Math.abs(d)+'d</span>':'';
+
+let st={from:'HKG',to:'LAX',mode:'utc'};
+try{const s=JSON.parse(localStorage.getItem('ptc.zones')||'{}');if(byC[s.from])st.from=s.from;if(byC[s.to])st.to=s.to;if(s.mode==='loc')st.mode='loc'}catch(e){}
+const saveSt=()=>{try{localStorage.setItem('ptc.zones',JSON.stringify(st))}catch(e){}};
+
+const regions=[...new Set(AP.map(a=>a.r))];
+const opts=regions.map(r=>`<optgroup label="${esc(r)}">`+AP.filter(a=>a.r===r).map(a=>`<option value="${a.c}">${a.c} · ${esc(a.n)}</option>`).join('')+'</optgroup>').join('');
+$('zFrom').innerHTML=opts;$('zTo').innerHTML=opts;
+$('zChips').innerHTML=CHIPS.map(c=>`<button data-c="${c}">${c}</button>`).join('');
+
+function setNow(){
+  const now=Date.now(),z=st.mode==='utc'?'UTC':byC[st.from].z,p=parts(z,now);
+  $('zDate').value=p.year+'-'+pad(+p.month)+'-'+pad(+p.day);$('zTime').value=pad(p.h)+p.minute;
+}
+function row(label,sub,z,ms,refDay){
+  const s=stdInfo(z,ms),o=off(z,ms),ab=abbr(z,ms);
+  const badge=!s.has?'<span class="dst std">No DST</span>':o>s.std?'<span class="dst">DST</span>':'<span class="dst std">Standard</span>';
+  return `<div class="zr"><div class="n">${esc(label)} <span class="m2">${esc(sub)}</span></div><div class="t">${hhmm(z,ms)}${dayTxt(dkey(z,ms)-refDay)}</div>
+  <div class="m">${esc(dstr(z,ms))} · ${esc(offTxt(o))}${ab&&!/^UTC/.test(ab)?' '+esc(ab):''} ${z==='UTC'?'':badge}</div></div>`;
+}
+function changeTxt(a,ms){
+  const c=nextChange(a.z,ms);if(!c)return '';
+  const days=Math.round((c.at-ms)/864e5),loc=new Date(c.at+c.from*6e4);
+  const when=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][loc.getUTCDay()]+' '+loc.getUTCDate()+' '+MON[loc.getUTCMonth()]+' '+loc.getUTCFullYear()+' at '+pad(loc.getUTCHours())+pad(loc.getUTCMinutes())+' local';
+  return `<p class="note2${days<=14?' soon':''}">${esc(a.c)}: clocks go ${c.to>c.from?'forward':'back'} ${esc(when)}, to ${esc(offTxt(c.to))}${days<=14?' · in '+days+' days':''}</p>`;
+}
+function calc(){
+  const A=byC[st.from],B=byC[st.to];
+  $('zFrom').value=st.from;$('zTo').value=st.to;
+  $('zU').setAttribute('aria-pressed',st.mode==='utc');$('zL').setAttribute('aria-pressed',st.mode==='loc');
+  $('zTLab').textContent=st.mode==='utc'?'Time (UTC)':'Time ('+A.c+' local)';
+  for(const b of $('zChips').children)b.setAttribute('aria-pressed',b.dataset.c===st.to);
+  const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec($('zDate').value),tm=/^(\d{1,2}):?(\d{2})$/.exec($('zTime').value.trim());
+  const bad=msg=>{$('zBig').textContent='----';$('zBigLab').textContent=B.c+' local';$('zBigSub').textContent='';$('zRows').innerHTML='';$('zDiff').innerHTML='';$('zWarn').innerHTML=`<p class="warn">${esc(msg)}</p>`};
+  if(!dm)return bad('Pick a date');
+  if(!tm||+tm[1]>23||+tm[2]>59)return bad('Enter a 24 h time, e.g. 0800');
+  const base=Date.UTC(+dm[1],+dm[2]-1,+dm[3],+tm[1],+tm[2]);
+  let ms=base,warn='';
+  if(st.mode==='loc'){
+    let g=base-off(A.z,base)*6e4;g=base-off(A.z,g)*6e4;ms=g;
+    if(hhmm(A.z,ms)!==pad(+tm[1])+tm[2])warn=`${A.c} local ${pad(+tm[1])}${tm[2]} doesn't exist on that date: the clocks jump forward. Showing ${hhmm(A.z,ms)} local instead.`;
+  }
+  const uDay=dkey('UTC',ms),aDay=dkey(A.z,ms);
+  $('zBigLab').textContent=B.c+' local · '+B.n;
+  $('zBig').innerHTML=hhmm(B.z,ms)+(dkey(B.z,ms)-aDay?'<sup>'+(dkey(B.z,ms)-aDay>0?'+':'−')+Math.abs(dkey(B.z,ms)-aDay)+'d</sup>':'');
+  $('zBigSub').textContent=dstr(B.z,ms)+' · '+offTxt(off(B.z,ms));
+  $('zRows').innerHTML=row('UTC','','UTC',ms,uDay)+row(A.c,A.n,A.z,ms,uDay)+row(B.c,B.n,B.z,ms,uDay);
+  const oA=off(A.z,ms),oB=off(B.z,ms),d=oB-oA;
+  $('zDiff').innerHTML=`<div class="zd">${d?`<b>${esc(B.c)}</b> is <b>${esc(dur(d))}</b> ${d>0?'ahead of':'behind'} <b>${esc(A.c)}</b>`:`<b>${esc(A.c)}</b> and <b>${esc(B.c)}</b> are on the same time`}</div>
+  <div class="zd2">${esc(A.c)} ${esc(offTxt(oA))} · ${esc(B.c)} ${esc(offTxt(oB))}</div>`;
+  const seen=new Set(),notes=[A,B].filter(a=>!seen.has(a.z)&&seen.add(a.z)).map(a=>changeTxt(a,ms)).join('');
+  $('zWarn').innerHTML=(warn?`<p class="warn">${esc(warn)}</p>`:'')+notes;
+  saveSt();
+}
+$('zFrom').addEventListener('change',e=>{st.from=e.target.value;calc()});
+$('zTo').addEventListener('change',e=>{st.to=e.target.value;calc()});
+$('zSwap').addEventListener('click',()=>{[st.from,st.to]=[st.to,st.from];calc()});
+$('zChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){st.to=b.dataset.c;calc()}});
+$('zU').addEventListener('click',()=>{st.mode='utc';calc()});
+$('zL').addEventListener('click',()=>{st.mode='loc';calc()});
+$('zNow').addEventListener('click',()=>{setNow();calc()});
+$('zDate').addEventListener('input',calc);$('zTime').addEventListener('input',calc);
+setNow();calc();
+
+function view(v){
+  document.body.dataset.view=v;$('vCalc').hidden=v!=='calc';$('vZones').hidden=v!=='zones';
+  $('tCalc').setAttribute('aria-pressed',v==='calc');$('tZones').setAttribute('aria-pressed',v==='zones');
+  try{localStorage.setItem('ptc.view',v)}catch(e){}
+  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}
+}
+$('tCalc').addEventListener('click',()=>view('calc'));$('tZones').addEventListener('click',()=>view('zones'));
+addEventListener('hashchange',()=>{if(location.hash==='#zones'||location.hash==='#calc')view(location.hash.slice(1))});
+let v0='calc';try{v0=localStorage.getItem('ptc.view')==='zones'?'zones':'calc'}catch(e){}
+if(location.hash==='#zones'||location.hash==='#calc')v0=location.hash.slice(1);
+view(v0);
 }
 </script>
 </body>
